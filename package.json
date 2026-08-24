@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "build:cli": "node scripts/build-cli.mjs",
+    "build:cli": "tsc --noEmit -p cli && node scripts/build-cli.mjs",
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",

@@ -26,8 +26,14 @@ describe("the wav cache", () => {
     expect(await cache.readCached("dir")).toBeNull();
   });
 
-  test("eviction bounds the directory and keeps what was just written", async () => {
+  test("the directory is allowed to drift before a sweep is worth its cost", async () => {
     for (let i = 0; i < 600; i++) await writeFile(cache.cachePath(`fill-${i}`), bytes);
+    await cache.writeCached("drift", bytes);
+    expect((await readdir(DIR)).filter((n) => n.endsWith(".wav")).length).toBeGreaterThan(512);
+  });
+
+  test("crossing the sweep point bounds it, keeping what was just written", async () => {
+    for (let i = 600; i < 700; i++) await writeFile(cache.cachePath(`fill-${i}`), bytes);
     await cache.writeCached("newest", bytes);
     const wavs = (await readdir(DIR)).filter((n) => n.endsWith(".wav"));
     expect(wavs.length).toBeLessThanOrEqual(512);

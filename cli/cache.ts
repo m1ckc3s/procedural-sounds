@@ -27,10 +27,11 @@ export async function readCached(name: string): Promise<string | null> {
 
 // Every draw is a fresh recipe, so without a ceiling this directory only ever grows.
 const KEEP = 512;
+const SWEEP_AT = 640;
 
 async function prune(): Promise<void> {
   const names = (await readdir(DIR)).filter((n) => n.endsWith(".wav"));
-  if (names.length <= KEEP) return;
+  if (names.length <= SWEEP_AT) return;
   const aged = (
     await Promise.all(
       names.map(async (n) => {

@@ -49,7 +49,8 @@ be load-bearing, promote it into a committed doc rather than linking to it.
 `npm run dev` (dev server), `npm run build` (production build), `npm run lint` (ESLint),
 `npm test` (Vitest, the terminal surface only), `npm run typecheck` (both tsconfigs; the
 root one excludes `cli/` so its optional native dependency cannot break `next build`),
-`npm run build:cli` (bundle the terminal surface to `dist/`). The workbench only works under `npm run dev`: its API routes write curation state to
+`npm run build:cli` (typecheck then bundle the terminal surface to `dist/`).
+The workbench only works under `npm run dev`: its API routes write curation state to
 `data/pool/*.json` on the local filesystem.
 
 ## Where things live

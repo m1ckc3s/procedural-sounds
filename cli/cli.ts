@@ -19,6 +19,10 @@ import { parseSound } from "@/lib/audio/export/snippet";
 import { bakeVolume } from "@/lib/audio/loudness";
 import { APP_VERSION } from "@/lib/version";
 
+function reason(err: unknown): string {
+  return err instanceof Error ? err.message : String(err);
+}
+
 function usage(message: string, help: string): never {
   process.stderr.write(`${message}\n\n${help}\n`);
   process.exit(2);
@@ -49,7 +53,7 @@ async function readRecipe(from: string): Promise<Sound> {
   } catch (err) {
     throw new SoundsError(
       "unreadable_recipe",
-      `cannot read ${from === "-" ? "stdin" : from}: ${err instanceof Error ? err.message : String(err)}`,
+      `cannot read ${from === "-" ? "stdin" : from}: ${reason(err)}`,
       "check the path, or write one with `procedural-sounds notify <source> --print`",
     );
   }
@@ -72,7 +76,7 @@ async function save(path: string, bytes: Uint8Array): Promise<void> {
   } catch (err) {
     throw new SoundsError(
       "unwritable_file",
-      `cannot write ${path}: ${err instanceof Error ? err.message : String(err)}`,
+      `cannot write ${path}: ${reason(err)}`,
       "check the path and its permissions",
     );
   }
@@ -96,12 +100,16 @@ async function runNotify(c: CommandDescriptor, argv: readonly string[]): Promise
     usage("notify needs a source, or --sound to replay a saved recipe", commandHelp(c));
   }
 
+  const asked = flags["modality"] as Modality | undefined;
+  if (flags["exotic"] === true && asked === "familiar") {
+    throw new UsageError("--exotic and --modality familiar ask for different things");
+  }
+  const modality: Modality = flags["exotic"] ? "exotic" : (asked ?? "familiar");
+
   const sound =
     typeof from === "string"
       ? await readRecipe(from)
-      : await draw(source as Source, {
-          modality: flags["exotic"] ? "exotic" : ((flags["modality"] as Modality | undefined) ?? "familiar"),
-        });
+      : await draw(source as Source, { modality });
 
   const reverse = flags["reverse"] === true;
   const saved = typeof flags["save"] === "string" ? flags["save"] : undefined;

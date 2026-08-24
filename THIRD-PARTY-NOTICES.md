@@ -63,9 +63,7 @@ License: MIT
 
 The two packages below are not imported code or data: they are npm dependencies the
 terminal surface resolves at run time, listed here under the same rule. Neither is
-reachable from the product or the workbench, and neither is an audio library. The Web
-Audio API is still the engine; `node-web-audio-api` is that same API supplied on a
-platform that does not ship one.
+reachable from the product or the workbench.
 
 ## @opentui/core
 https://github.com/anomalyco/opentui

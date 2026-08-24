@@ -48,9 +48,7 @@ open an issue first if you are about to take a large item.
 The full list is in CLAUDE.md. The ones contributors hit most:
 
 - No audio library as an npm dependency. The Web Audio API is the engine; the code is a
-  recipe player over it. The terminal surface's `node-web-audio-api` is not an exception to
-  this: it supplies that same API where the platform has none, adds no synthesis, and is
-  imported only by `cli/`.
+  recipe player over it.
 - No natural-language or LLM sound generation, anywhere.
 - `Patch` (`lib/audio/patch.ts`) is the one recipe format shared by the player, every
   generator, and export. The player surface is a whitelist; do not add features to it
