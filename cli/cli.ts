@@ -19,6 +19,12 @@ import { parseSound } from "@/lib/audio/export/snippet";
 import { bakeVolume } from "@/lib/audio/loudness";
 import { APP_VERSION } from "@/lib/version";
 
+function isModuleNotFound(err: unknown): boolean {
+  const code = (err as { code?: string } | null)?.code;
+  if (code === "ERR_MODULE_NOT_FOUND" || code === "MODULE_NOT_FOUND") return true;
+  return err instanceof Error && /Cannot find (module|package)/.test(err.message);
+}
+
 function reason(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
 }
@@ -153,8 +159,13 @@ async function runTui(c: CommandDescriptor, argv: readonly string[]): Promise<nu
       "run `bun cli/cli.ts tui`, or use `procedural-sounds notify <source>` which runs on Node",
     );
   }
-  const app = await import("./tui/app").catch(() => null);
-  if (!app) {
+  let app: typeof import("./tui/app");
+  try {
+    app = await import("./tui/app");
+  } catch (err) {
+    // Only a missing optional dependency is reported as one; a real fault in the module
+    // must not be dressed up as an install problem.
+    if (!isModuleNotFound(err)) throw err;
     throw new SoundsError(
       "missing_renderer",
       "the tui's renderer is not installed",
