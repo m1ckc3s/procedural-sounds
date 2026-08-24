@@ -15,9 +15,10 @@ one you can help build.
 
 I am looking for help, and PRs are welcome. In rough order of how much they would matter:
 
-- **Installation and packaging.** Today the only way to use a sound is to export it from the
-  running app. An npm package that ships the player and lets a project `import` a sound is
-  the single biggest missing piece. The player is already standalone and dependency-free.
+- **Installation and packaging.** The terminal surface covers the Node half of this: a
+  script can draw, play and keep a sound without a browser. The browser half is still open,
+  and is still the single biggest missing piece: an npm package that ships the player and
+  lets a project `import` a sound. The player is already standalone and dependency-free.
 - **Training data.** The library grows by curation, and every keep or delete trains the
   generators. If you have ears and patience this is the most valuable thing anyone can do.
 - **The generators.** New instruments, figures, archetypes and characters, and better
@@ -58,6 +59,27 @@ Inside the workbench you can:
 
 Read [`docs/TRAINING.md`](docs/TRAINING.md) before a curation session. It says what
 each tab's keep and delete actually write.
+
+## Use it from a terminal
+
+The same library and the same generators, with no browser and no dev server:
+
+```bash
+npm run build:cli
+node dist/cli.mjs notify success       # draw a success sound and play it
+node dist/cli.mjs notify tap --exotic  # the remix engine instead of the library
+node dist/cli.mjs tui                  # browse and audition (needs Bun)
+```
+
+Every press is a fresh draw, so keep the ones you like by keeping the recipe. This is what
+belongs in a script or a shell hook:
+
+```bash
+node dist/cli.mjs notify success --print --no-play > done.json
+node dist/cli.mjs notify --sound done.json
+```
+
+[`docs/GETTING-STARTED.md`](docs/GETTING-STARTED.md) has the rest of the flags.
 
 ## How it works
 

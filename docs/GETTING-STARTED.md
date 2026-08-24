@@ -1,6 +1,6 @@
 # Getting started
 
-Setup, the two surfaces, what each workbench tab does, and where to go next.
+Setup, the three surfaces, what each workbench tab does, and where to go next.
 Conceptual background is [HOW-IT-WORKS.md](HOW-IT-WORKS.md); rules are [CLAUDE.md](../.claude/CLAUDE.md).
 
 ## Run it
@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Two surfaces:
+Three surfaces:
 
 - **`/`** the product. The sound stage, eight source buttons (seven categories plus one experimental), and a Familiar/Exotic toggle (v1/v2 internally). The four-stop slider is retired: only the two curated stops ship.
 - **`/workbench`** the curation tool. This is where the sound library is grown and the
@@ -25,7 +25,32 @@ straight to `data/pool/*.json` on the local filesystem, so it cannot run on a se
 host, and curation state is committed to git like source. Sound is browser audio, so a
 first click is required before anything plays (autoplay policy).
 
-Other commands: `npm run build`, `npm run lint`.
+The third surface is the terminal, which needs no dev server and no first click:
+
+```bash
+npm run build:cli
+node dist/cli.mjs notify success      # draw a success sound and play it
+node dist/cli.mjs notify tap --exotic # the remix engine instead of the library
+node dist/cli.mjs notify --list       # the eight sources and what each is for
+```
+
+Every press is a fresh draw, so keep the ones you like as a recipe and replay that:
+
+```bash
+node dist/cli.mjs notify success --print --no-play > done.json
+node dist/cli.mjs notify --sound done.json
+```
+
+`--save <path>` writes a WAV, `--reverse` plays it backwards, `--json` emits a
+machine-readable result, `--help` has the rest. Playback shells out to whichever of
+`afplay`, `paplay`, `aplay` or `ffplay` is on PATH.
+
+`tui` is the product page as a terminal instrument: the same eight sources, the same
+Familiar/Exotic toggle, the same Recent Sounds. It needs Bun, because its renderer binds a
+native library through Bun's FFI and will not initialize under Node. Run it from source
+with `bun cli/cli.ts tui`. Nothing else in the repo needs Bun.
+
+Other commands: `npm run build`, `npm run lint`, `npm test`, `npm run build:cli`.
 
 ## How it works, in one paragraph
 

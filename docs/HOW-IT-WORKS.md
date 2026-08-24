@@ -265,6 +265,11 @@ that volume into the layer gains so the file plays exactly as the site did.
 ## Glossary
 
 - **Patch** - the recipe for one sound. Plain JSON, the only format in the system.
+- **Source** - one of the eight things a draw can be asked for: the seven categories, plus experimental. These are the product page's eight buttons. Not a synonym for category, because experimental is not one.
+- **Modality** - which engine a draw uses: familiar (the curated library, varied within strict bounds) or exotic (the remix engine, rebuilding a library sound by learned taste). These are the Familiar/Exotic toggle; `core` and `orbit` are the internal rung keys. They are peers, not tiers.
+- **Derived name** - `<source>-<tag>`, where the tag is a hash of the canonical recipe. The same recipe always names alike, which is what makes an exported `success-8c1e3.wav` findable and a repeat audible as a repeat.
+- **Exported recipe** - a patch written out with its leveled volume baked in, to be replayed later. This is how a sound becomes stable: a draw is always fresh, so anything that must sound the same twice is exported. Distinct from a *keep*, which is a curation verdict in the workbench.
+- **The audio host** - `cli/audio-host.ts`, which assigns Web Audio globals from `node-web-audio-api`. The recipe player addresses Web Audio by global name, so supplying those names is all that stands between the browser and a terminal.
 - **Layer** - one voice inside a patch. Never call these "voices" in this codebase.
 - **Contract** - the brief handed to a character before it performs: base pitch, scale, waveform, optional FM, attack speed, note spacing, and whether notes ring out or are cut. The same character performs differently under a different contract.
 - **Tamed contract** - the polite brief used by Invent: consonant scales only, base pitch inside the range chosen for that category, mostly pure sine tones.
