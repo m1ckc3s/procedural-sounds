@@ -43,7 +43,8 @@ node dist/cli.mjs notify --sound done.json
 
 `--save <path>` writes a WAV, `--reverse` plays it backwards, `--json` emits a
 machine-readable result, `--help` has the rest. Playback shells out to whichever of
-`afplay`, `paplay`, `aplay` or `ffplay` is on PATH.
+`afplay`, `paplay`, `aplay` or `ffplay` is on PATH. Those are macOS and Linux players, so
+Windows finds none and says so; rendering and `--save` work anywhere.
 
 `tui` is the product page as a terminal instrument: the same eight sources, the same
 Familiar/Exotic toggle, the same Recent Sounds. It needs Bun, because its renderer binds a

@@ -153,8 +153,15 @@ async function runTui(c: CommandDescriptor, argv: readonly string[]): Promise<nu
       "run `bun cli/cli.ts tui`, or use `procedural-sounds notify <source>` which runs on Node",
     );
   }
-  const { start } = await import("./tui/app");
-  await start();
+  const app = await import("./tui/app").catch(() => null);
+  if (!app) {
+    throw new SoundsError(
+      "missing_renderer",
+      "the tui's renderer is not installed",
+      "run `npm install` to fetch the optional @opentui/core, or use `procedural-sounds notify`",
+    );
+  }
+  await app.start();
   return 0;
 }
 
