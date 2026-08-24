@@ -19,10 +19,13 @@ import { parseSound } from "@/lib/audio/export/snippet";
 import { bakeVolume } from "@/lib/audio/loudness";
 import { APP_VERSION } from "@/lib/version";
 
-function isModuleNotFound(err: unknown): boolean {
+function isMissing(err: unknown, pkg: string): boolean {
   const code = (err as { code?: string } | null)?.code;
-  if (code === "ERR_MODULE_NOT_FOUND" || code === "MODULE_NOT_FOUND") return true;
-  return err instanceof Error && /Cannot find (module|package)/.test(err.message);
+  const looksMissing =
+    code === "ERR_MODULE_NOT_FOUND" ||
+    code === "MODULE_NOT_FOUND" ||
+    (err instanceof Error && /Cannot find (module|package)/.test(err.message));
+  return looksMissing && reason(err).includes(pkg);
 }
 
 function reason(err: unknown): string {
@@ -165,7 +168,7 @@ async function runTui(c: CommandDescriptor, argv: readonly string[]): Promise<nu
   } catch (err) {
     // Only a missing optional dependency is reported as one; a real fault in the module
     // must not be dressed up as an install problem.
-    if (!isModuleNotFound(err)) throw err;
+    if (!isMissing(err, "@opentui/core")) throw err;
     throw new SoundsError(
       "missing_renderer",
       "the tui's renderer is not installed",

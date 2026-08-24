@@ -46,6 +46,11 @@ machine-readable result, `--help` has the rest. Playback shells out to whichever
 `afplay`, `paplay`, `aplay` or `ffplay` is on PATH. Those are macOS and Linux players, so
 Windows finds none and says so; rendering and `--save` work anywhere.
 
+Two environment variables tune it. `PROCEDURAL_SOUNDS_CACHE` moves the rendered-WAV cache
+off its default of `~/.cache/procedural-sounds`, and must name a directory the cache can own,
+because it evicts to a bounded size. `PROCEDURAL_SOUNDS_THEME` is `dark` or `light`, and
+overrides what the terminal's own background reports.
+
 `tui` is the product page as a terminal instrument: the same eight sources, the same
 Familiar/Exotic toggle, the same Recent Sounds. It needs Bun, because its renderer binds a
 native library through Bun's FFI and will not initialize under Node. Run it from source

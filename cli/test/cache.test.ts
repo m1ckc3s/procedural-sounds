@@ -18,6 +18,7 @@ beforeEach(async () => {
 
 const bytes = new Uint8Array([1, 2, 3]);
 const OLD = new Date("2020-01-01");
+const OLDEST = new Date("2019-01-01");
 
 async function fill(count: number): Promise<void> {
   for (let i = 0; i < count; i++) {
@@ -60,8 +61,9 @@ describe("the wav cache", () => {
 
   test("a replayed recipe survives a sweep, because reading it counts as use", async () => {
     await writeFile(cache.cachePath("keeper"), bytes);
-    await utimes(cache.cachePath("keeper"), OLD, OLD);
     await fill(700);
+    // Strictly older than every filler, so surviving can only be the touch, never a tie.
+    await utimes(cache.cachePath("keeper"), OLDEST, OLDEST);
     expect(await cache.readCached("keeper")).not.toBeNull();
     await cache.writeCached("trigger", bytes);
     expect(await cache.readCached("keeper")).not.toBeNull();
@@ -73,7 +75,7 @@ describe("the wav cache", () => {
     await writeFile(join(guard, "nested", "data.txt"), bytes);
     await fill(700);
     // Oldest of all, so the sweep certainly targets it.
-    await utimes(guard, new Date("2019-01-01"), new Date("2019-01-01"));
+    await utimes(guard, OLDEST, OLDEST);
     await cache.writeCached("trigger", bytes);
     expect(existsSync(join(guard, "nested", "data.txt"))).toBe(true);
   });

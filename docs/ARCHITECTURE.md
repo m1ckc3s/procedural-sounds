@@ -91,7 +91,7 @@ the only suite in the repo.
 - `cli/descriptor.ts` - the single source for commands and flags. Human help, `--help-json` and argv validation all derive from it, so a usage string is never hand-written.
 - `cli/draw.ts` - `app/page.tsx`'s press handler, headless: `SOURCES`, `MODALITIES`, the pool built through `effectiveCategories`, and the same 4-candidate tournament that samples proportional to `(taste x novelty)^2` rather than taking the winner.
 - `cli/audio-host.ts` - assigns the Web Audio constructors from `node-web-audio-api` onto `globalThis`, and never over an existing implementation. This assignment IS the port.
-- `cli/render.ts`, `cli/play.ts`, `cli/cache.ts` - offline render to WAV, then the platform's own player (`afplay`, `paplay`, `aplay`, `ffplay`). Rendered WAVs are cached under `~/.cache/procedural-sounds` keyed by derived name, which is a hash of the recipe, so a cache hit is always the right file.
+- `cli/render.ts`, `cli/play.ts`, `cli/cache.ts` - offline render to WAV, then the platform's own player (`afplay`, `paplay`, `aplay`, `ffplay`). Rendered WAVs are cached under `~/.cache/procedural-sounds`, or `PROCEDURAL_SOUNDS_CACHE`, keyed by derived name, which is a hash of the recipe, so a cache hit is always the right file. The cache owns its directory: it evicts to a bounded size, least-recently-used first.
 - `cli/result.ts` - the `{schema_version, ok, error, data}` wrapper every `--json` outcome is emitted in. A usage fault is not one of these: it prints help to stderr and exits 2.
 - `cli/tui/` - `model.ts` (pure state, key mapping and history, testable without a renderer), `app.ts` (the renderer), `theme.ts` (the palette).
 - `cli/test/` - the repo's test suite, run with `npm test`.

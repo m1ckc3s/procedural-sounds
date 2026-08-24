@@ -63,7 +63,7 @@ export async function writeCached(name: string, bytes: Uint8Array): Promise<stri
     throw new SoundsError(
       "cache_unwritable",
       `cannot write ${path}: ${err instanceof Error ? err.message : String(err)}`,
-      "remove what is in the way, or point PROCEDURAL_SOUNDS_CACHE somewhere writable",
+      "remove what is in the way, or point PROCEDURAL_SOUNDS_CACHE at an empty directory it can own",
     );
   }
   // A cache is not a correctness path; never let its housekeeping break playback.
