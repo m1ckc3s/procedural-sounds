@@ -2,16 +2,14 @@
   "name": "procedural-sounds",
   "version": "0.4.0",
   "private": true,
-  "bin": {
-    "procedural-sounds": "./dist/cli.mjs"
-  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "build:cli": "node scripts/build-cli.mjs",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p cli"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",

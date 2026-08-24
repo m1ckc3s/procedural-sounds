@@ -44,10 +44,7 @@ function run(cmd: string, args: readonly string[]): Promise<number> {
   });
 }
 
-export interface PlayOptions extends RenderOptions {
-  /** Render and cache but do not spawn a player. */
-  silent?: boolean;
-}
+export interface PlayOptions extends RenderOptions {}
 
 /** Render the sound to a cached WAV and play it. Returns the file that was played. */
 export async function play(sound: Sound, opts: PlayOptions = {}): Promise<string> {
@@ -55,7 +52,6 @@ export async function play(sound: Sound, opts: PlayOptions = {}): Promise<string
   const key = opts.reverse ? `${sound.name}-reverse` : sound.name;
   const hit = await readCached(key);
   const file = hit ?? (await writeCached(key, await render(sound, opts)));
-  if (opts.silent) return file;
 
   const player = findPlayer();
   if (!player) {

@@ -9,7 +9,7 @@ import {
   sourceSummaries,
   topHelp,
 } from "./descriptor";
-import { adopt, draw, type Sound, type Source } from "./draw";
+import { adopt, draw, type Modality, type Sound, type Source } from "./draw";
 import { type Result, fail, ok, UsageError } from "./result";
 import { SoundsError } from "./errors";
 import { play } from "./play";
@@ -86,7 +86,7 @@ async function runNotify(c: CommandDescriptor, argv: readonly string[]): Promise
     typeof from === "string"
       ? await readRecipe(from)
       : await draw(source as Source, {
-          modality: flags["exotic"] ? "exotic" : ((flags["modality"] as "familiar") ?? "familiar"),
+          modality: flags["exotic"] ? "exotic" : ((flags["modality"] as Modality | undefined) ?? "familiar"),
         });
 
   const reverse = flags["reverse"] === true;
@@ -137,7 +137,7 @@ async function runTui(c: CommandDescriptor, argv: readonly string[]): Promise<nu
 }
 
 async function main(argv: string[]): Promise<number> {
-  if (argv.includes("--version") && argv[0] === "--version") {
+  if (argv[0] === "--version") {
     process.stdout.write(`${APP_VERSION}\n`);
     return 0;
   }

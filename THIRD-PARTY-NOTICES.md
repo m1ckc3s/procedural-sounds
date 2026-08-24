@@ -59,7 +59,7 @@ License: MIT
 
 ---
 
-# Runtime dependencies of the terminal surface
+## Runtime dependencies of the terminal surface
 
 The two packages below are not imported code or data: they are npm dependencies the
 terminal surface resolves at run time, listed here under the same rule. Neither is
@@ -78,7 +78,7 @@ The terminal renderer behind `procedural-sounds tui`.
 ## node-web-audio-api
 https://github.com/ircam-ismm/node-web-audio-api
 
-Copyright (c) 2021-present IRCAM - Centre Pompidou (France, Paris)
+Copyright (c) 2021-present IRCAM – Centre Pompidou (France, Paris)
 License: BSD-3-Clause
 
 A Web Audio API implementation for Node, supplying the globals `lib/audio/synth.ts`
@@ -113,14 +113,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-
 ---
 ## BSD 3-Clause License
 
 The following license applies to `node-web-audio-api` only:
 
 ```
-Copyright (c) 2021-present IRCAM - Centre Pompidou (France, Paris)
+Copyright (c) 2021-present IRCAM – Centre Pompidou (France, Paris)
 
 All rights reserved.
 

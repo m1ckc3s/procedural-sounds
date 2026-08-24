@@ -1,22 +1,16 @@
 import { fg, bold as tuiBold } from "@opentui/core";
 
-// The product's palette, in terminal terms.
-//
-// Every token in globals.css is achromatic (oklch chroma 0), so hierarchy there comes from
-// brightness alone. This ramp is the same decision at xterm resolution: five steps of gray,
-// with weight standing in for the size and spacing the web surface uses. State is carried by
-// glyph and weight rather than hue, which is also what makes the screen read correctly with
-// color disabled.
+// Monochrome: state is carried by glyph and weight, so the screen reads with color off.
 export interface Ramp {
-  /** xterm 255/235 - what matters now, and keybinding hints. */
+  /** What matters now, and keybinding hints. */
   primary: string;
-  /** xterm 252/238 - labels, notice labels, semantic states. */
+  /** Labels and semantic states. */
   accent: string;
-  /** xterm 250/241 - notice body text. */
+  /** Notice body text. */
   secondary: string;
-  /** xterm 245/247 - secondary chrome and detail text. */
+  /** Secondary chrome and detail text. */
   dim: string;
-  /** xterm 240/250 - horizontal rules. Never carries words. */
+  /** Rules and rails. Never carries words. */
   divider: string;
 }
 

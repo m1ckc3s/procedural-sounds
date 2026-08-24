@@ -47,14 +47,14 @@ be load-bearing, promote it into a committed doc rather than linking to it.
 ## Commands
 
 `npm run dev` (dev server), `npm run build` (production build), `npm run lint` (ESLint),
-`npm test` (Vitest, the terminal surface only), `npm run build:cli` (bundle the terminal
-surface to `dist/`). The workbench only works under `npm run dev`: its API routes write curation state to
+`npm test` (Vitest, the terminal surface only), `npm run typecheck` (both tsconfigs; the
+root one excludes `cli/` so its optional native dependency cannot break `next build`),
+`npm run build:cli` (bundle the terminal surface to `dist/`). The workbench only works under `npm run dev`: its API routes write curation state to
 `data/pool/*.json` on the local filesystem.
 
 ## Where things live
 
 - `lib/audio/` - the synth core and the generators. `patch.ts` (the shared `Patch` type), `synth.ts` (the recipe player), `randomize.ts` (pool building + the frozen variation pass), `create.ts` (the creator behind v2), `compose.ts` (category grammars and archetypes), `invent.ts` (the Invent draw; dice keys `g:*` and `hybrid` in `invent-feedback.json`; its code key is still `nebula`), `wild.ts` (the untrained discovery paths behind Wild), `taste.ts` (feature buckets + deleted-twin fingerprints), `gates.ts` (category gates), `limits.ts` (ear-safety clamps), `loudness.ts` (play-time leveling; never rewrites a patch), `offline.ts` (offline render + peak/RMS measurement), `similarity.ts`, `invert.ts`, `categories.ts`, `context.ts`, `effects.ts`, `atlas.ts` (the vocabulary descriptions the atlas page renders). The instrument-first engine: `instruments.ts` (43 coherent single-note voices), `figures.ts` (gesture shapes plus the four spaces), `craft.ts` (the per-category caster, and `castFrom` underneath it), `prospect.ts` (five engines behind one button).
-- `lib/audio/` has THREE consumers now: the product, the workbench, and `cli/`. `cli/` imports it directly and holds no copy, so a change there reaches the terminal with no sync step. Nothing under `lib/audio/` may be edited to suit the terminal: `context.ts` and `export/index.ts` touch `navigator` and `document`, which is exactly why `cli/` imports neither.
 - `app/page.tsx` - the product. Eight source buttons (the seven categories plus one experimental), a Familiar/Exotic toggle (v1/v2 internally), and the `SoundStage`. The four-stop slider is GONE: only the two curated stops ship, and the experimental button draws from `prospect.ts`.
 - `app/workbench/` - the curation tool. One page driven by `?tab=`, in a sidebar shell, plus four real routes. In sidebar order (`components/workbench/nav.tsx` is the truth). Sounds: Library (slug `review`), Variations, Creations, Prospect (`/workbench/prospect`), Craft (`/workbench/craft`), Invent, Wild. Tools: Atlas (`/workbench/atlas`), Editor, Import (`/workbench/import`, paste a copied sound back into the library), Dedupe, Calibrate, Trash (the only place a delete can be undone). `app/api/*` is file-backed persistence for `data/pool/*.json`.
 - `docs/` - the committed docs above. `docs-local/` - gitignored history, positioning and superseded notes; never published.
@@ -69,7 +69,7 @@ surface to `dist/`). The workbench only works under `npm run dev`: its API route
 
 **Sound and data**
 
-- Do NOT add any audio library as an npm dependency. A minimal MIT-licensed slice is vendored into `lib/audio/` under attribution (sources in THIRD-PARTY-NOTICES.md); never depend on the package. The one thing this does NOT forbid is supplying the Web Audio API itself where the platform has none: `node-web-audio-api` is an optional dependency of `cli/` alone, assigned to globals by `cli/audio-host.ts` and never imported by `lib/`, `app/` or `components/`. It adds no synthesis, no DSP and no sound design. The rule is about who writes the sounds, and the answer is still `lib/audio/`.
+- Do NOT add any audio library as an npm dependency. A minimal MIT-licensed slice is vendored into `lib/audio/` under attribution (sources in THIRD-PARTY-NOTICES.md); never depend on the package.
 - NO natural-language or LLM sound generation. The upstream design-rule skill (in the local archive) is calibration reference only, never a runtime feature. Audio-import and analysis-to-synth (reverse-engineering a recording into a `Patch`) was attempted and abandoned; do NOT retry.
 - `Patch` (`lib/audio/patch.ts`) is the single source of truth shared by the player, the generators, and export. Every synth parameter must be reachable by the generators, and `Patch` stays shape-compatible with the reference JSON.
 - Player surface, a whitelist and nothing else: oscillator (sine/triangle/square/sawtooth) with static or swept frequency plus FM, or noise (white/pink/brown); ADSR, gain, per-layer delay; biquad filter including a filter-frequency envelope; reverb; shimmer delay/echo (`effects:[{type:"delay", ...}]`); opt-in `envelope.curve:"ramp"`; opt-in `frequency:{start,end,time}` glide. Every opt-in extension is declaration-gated, so a patch without it renders byte-identical. NO LFO, pan, wavetable, sample, or other effects.

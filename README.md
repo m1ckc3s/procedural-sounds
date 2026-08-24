@@ -68,7 +68,7 @@ The same library and the same generators, with no browser and no dev server:
 npm run build:cli
 node dist/cli.mjs notify success       # draw a success sound and play it
 node dist/cli.mjs notify tap --exotic  # the remix engine instead of the library
-node dist/cli.mjs tui                  # browse and audition (needs Bun)
+bun cli/cli.ts tui                     # browse and audition (needs Bun)
 ```
 
 Every press is a fresh draw, so keep the ones you like by keeping the recipe. This is what

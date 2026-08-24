@@ -36,8 +36,8 @@ export const TOP_LEVEL_FLAGS = [
   { name: "version", type: "boolean", summary: "Show the version" },
 ] as const satisfies readonly FlagDescriptor[];
 
-// `notify` is a namespace, not the only verb it will ever hold: the sound engines behind
-// Craft, Invent and the library browser are all still upstream waiting for a subcommand.
+// `notify` is a namespace, not the only verb it will ever hold: Craft, Invent and Wild have
+// no subcommand yet.
 export const COMMANDS = [
   {
     name: "notify",

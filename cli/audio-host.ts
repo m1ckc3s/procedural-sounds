@@ -12,16 +12,8 @@ import {
   OscillatorNode,
 } from "node-web-audio-api";
 
-// The one bridge between the vendored recipe player and a terminal.
-//
-// synth.ts's renderPatch takes a BaseAudioContext, and the whole player addresses Web Audio
-// by global name - constructing an OfflineAudioContext, and testing `instanceof
-// OscillatorNode` to decide whether a source can be detuned. Supplying those globals IS the
-// port: every vendored audio source stays byte-identical to upstream, so a headless render
-// is by construction the same node graph a browser builds.
-//
-// Assigned once on import, and never over a real implementation: a runtime that already has
-// Web Audio (a browser, a future Bun) keeps its own.
+// The recipe player addresses Web Audio by global name, so supplying those names is the port.
+// Never assigned over a real implementation: a runtime that has Web Audio keeps its own.
 const g = globalThis as unknown as Record<string, unknown>;
 
 const HOST: Record<string, unknown> = {

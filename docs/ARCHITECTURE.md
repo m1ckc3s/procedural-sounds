@@ -95,6 +95,7 @@ the only suite in the repo.
 - `cli/result.ts` - the `{schema_version, ok, error, data}` wrapper every `--json` outcome is emitted in. A usage fault is not one of these: it prints help to stderr and exits 2.
 - `cli/tui/` - `model.ts` (pure state, key mapping and history, testable without a renderer), `app.ts` (the renderer), `theme.ts` (the palette).
 - `cli/test/` - the repo's test suite, run with `npm test`.
+- `cli/tsconfig.json` - `cli/` typechecks separately, and the root config excludes it, so the optional native dependency cannot break `next build` when a prebuilt binary is missing. `npm run typecheck` runs both.
 
 ### `lib/` (non-audio)
 
@@ -326,12 +327,13 @@ The pipeline is render, bake, trim, fade, encode:
 
 The CLI and TUI are a third consumer of `lib/audio/`, beside the product and the workbench.
 
-- **It imports `lib/audio/` directly and keeps no copy.** An earlier standalone version vendored the tree byte-for-byte, which worked but needed a sync step and a pinned upstream commit. Importing removes both. Nothing under `lib/audio/` is edited to suit the terminal, and `cli/` imports neither `context.ts` nor `export/index.ts`, the two files that touch `navigator` and `document`.
-- **A Web Audio host, not a second renderer.** `renderPatch` takes a `BaseAudioContext` and the player addresses Web Audio by global name, including `instanceof OscillatorNode` to decide whether a source can be detuned. Supplying those globals is the entire port, and it is what licenses the claim that a headless render is the same node graph a browser builds. Re-implementing the render path in Node would have forked the sound.
-- **A sound is kept by keeping its recipe, never by seeding a draw.** A draw is always fresh, exactly as in the product. Anything that must sound the same twice is an exported recipe: `--print` writes one, `--sound` replays it. A seed parameter would create a second identity for a sound alongside its derived name.
-- **An exported recipe carries its level baked in.** Leveling is solved at play time and never stored in a `Patch`, so printing a raw patch would replay it at the wrong volume forever. `--print` bakes the leveled volume into the layer gains, which is what the product's Copy sound does too.
+- **It imports `lib/audio/` directly and keeps no copy.** A change to a generator reaches the terminal with no sync step. Nothing under `lib/audio/` is edited to suit the terminal, and `cli/` imports neither `context.ts` nor `export/index.ts`, the two files that touch `navigator` and `document`.
+- **A Web Audio host, not a second renderer.** `renderPatch` takes a `BaseAudioContext` and the player addresses Web Audio by global name, including `instanceof OscillatorNode` to decide whether a source can be detuned. Supplying those globals is the whole port, and it is what makes a headless render the same node graph a browser builds.
+- **A sound is kept by keeping its recipe.** A draw is always fresh, as in the product. Anything that must sound the same twice is an exported recipe: `--print` writes one, `--sound` replays it. There is no seed and no preset.
+- **An exported recipe carries its level baked in.** Leveling is solved at play time and never stored in a `Patch`, so `--print` bakes the leveled volume into the layer gains, as Copy sound does.
 - **Leveling has no fallback path here.** The product skips its offline measure on iOS and ships an unleveled sound; offline render is always available in a terminal, so every draw is measured.
-- **`notify` runs on Node; `tui` needs Bun.** The renderer binds its native library through Bun's FFI and refuses to initialize elsewhere, so `tui` fails with a named error naming the alternative. Nothing else in the repo needs Bun.
+- **`notify` runs on Node; `tui` needs Bun.** The renderer binds its native library through Bun's FFI and refuses to initialize elsewhere, so `tui` exits with a named error naming the alternative. Nothing else in the repo needs Bun.
+- **Rendered WAVs are cached** under `~/.cache/procedural-sounds`, keyed by derived name, so a cache hit is always the right file. The directory is capped and pruned oldest-first; a miss just renders.
 
 ## Instrument-first invention (the Craft engine)
 

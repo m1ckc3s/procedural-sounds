@@ -4,7 +4,7 @@ import { build } from "esbuild";
 // inlined here exactly as next build inlines it for the product, so the CLI ships the same
 // library the page draws from and reads no files at runtime.
 await build({
-  entryPoints: ["cli/cli.ts", "cli/index.ts"],
+  entryPoints: ["cli/cli.ts"],
   outdir: "dist",
   outExtension: { ".js": ".mjs" },
   bundle: true,

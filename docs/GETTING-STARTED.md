@@ -50,7 +50,8 @@ Familiar/Exotic toggle, the same Recent Sounds. It needs Bun, because its render
 native library through Bun's FFI and will not initialize under Node. Run it from source
 with `bun cli/cli.ts tui`. Nothing else in the repo needs Bun.
 
-Other commands: `npm run build`, `npm run lint`, `npm test`, `npm run build:cli`.
+Other commands: `npm run build`, `npm run lint`, `npm test`, `npm run typecheck`,
+`npm run build:cli`.
 
 ## How it works, in one paragraph
 
