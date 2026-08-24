@@ -46,7 +46,10 @@ be load-bearing, promote it into a committed doc rather than linking to it.
 
 ## Commands
 
-`npm run dev` (dev server), `npm run build` (production build), `npm run lint` (ESLint).
+`npm run dev` (dev server), `npm run build` (production build), `npm run lint` (ESLint),
+`npm test` (Vitest, the terminal surface only), `npm run typecheck` (both tsconfigs; the
+root one excludes `cli/` so its optional native dependency cannot break `next build`),
+`npm run build:cli` (typecheck then bundle the terminal surface to `dist/`).
 The workbench only works under `npm run dev`: its API routes write curation state to
 `data/pool/*.json` on the local filesystem.
 
@@ -57,6 +60,7 @@ The workbench only works under `npm run dev`: its API routes write curation stat
 - `app/workbench/` - the curation tool. One page driven by `?tab=`, in a sidebar shell, plus four real routes. In sidebar order (`components/workbench/nav.tsx` is the truth). Sounds: Library (slug `review`), Variations, Creations, Prospect (`/workbench/prospect`), Craft (`/workbench/craft`), Invent, Wild. Tools: Atlas (`/workbench/atlas`), Editor, Import (`/workbench/import`, paste a copied sound back into the library), Dedupe, Calibrate, Trash (the only place a delete can be undone). `app/api/*` is file-backed persistence for `data/pool/*.json`.
 - `docs/` - the committed docs above. `docs-local/` - gitignored history, positioning and superseded notes; never published.
 - `data/reference/` - the imported seed packs under anonymous pack ids (which projects seeded them lives in THIRD-PARTY-NOTICES.md and nowhere else). `data/pool/` - curation state: slots, deleted, duplicates, exclusions, favorites, origins, per-category keeps, feedback tallies, the number registry.
+- `cli/` - the terminal surface, the third consumer of `lib/audio/`. `cli.ts` (the `procedural-sounds` command), `descriptor.ts` (the one source for commands and flags: help, `--help-json` and validation all fall out of it), `draw.ts` (the product page's press handler, headless), `render.ts` and `play.ts` (offline render, then the platform's own player), `cache.ts` (rendered WAVs keyed by derived name), `audio-host.ts` (assigns the Web Audio globals `synth.ts` addresses by name; that assignment IS the port), `result.ts` (the `--json` wrapper), `cli/tui/` (`model.ts` pure state and keys, `app.ts` the renderer, `theme.ts` the palette). `cli/test/` is the repo's only test suite.
 - `components/product/` - `SoundStage`, `HistoryList`, `ExportButtons` (Export WAV + Copy sound), `UsageSteps` (the paste-the-player-once steps under Recent Sounds). `components/ui/` - vendored components, copied in as editable source.
 - `proxy.ts` - the production door: a `next build` returns 404 for `/workbench/*` and every `/api/*` route, keyed on `NODE_ENV` so nothing has to be configured on the host. Dev is untouched.
 - `lib/curation.ts` - the build-time snapshot of every `data/pool/*.json` the product reads. THE PRODUCT'S INITIAL STATE COMES FROM HERE, NEVER FROM A FETCH: production has no `/api`, so a state file the product needs that is only fetched ships as its empty default and fails silently (that once shipped the raw imports, trashed sounds included, with untrained dice). Add a new product-read state file to the snapshot in the same change that adds the file. The `/api/*` fetches in `app/page.tsx` are a dev-only refresh over the snapshot, gated on the same `NODE_ENV` test as `proxy.ts`. Verify a production concern with `npm run build && npx next start`, never with `npm run dev`.

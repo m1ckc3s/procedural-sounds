@@ -38,6 +38,12 @@ Web Audio code. UI primitives come from `@base-ui/react`; `motion` (imported as
 `motion/react`) is the one component-side npm dependency. Component and font rules live
 in CLAUDE.md.
 
+The terminal surface runs on the same TypeScript and the same `lib/audio/`, bundled for
+Node by esbuild. Its two npm dependencies are optional and belong to it alone:
+`node-web-audio-api` supplies the Web Audio globals a browser gives for free, and
+`@opentui/core` renders the TUI. Vitest is the test runner, and `cli/test/` is currently
+the only suite in the repo.
+
 ## Repo map
 
 ### `lib/audio/` (synth core and generators)
@@ -78,6 +84,18 @@ in CLAUDE.md.
 - `components/product/` - `SoundStage`, `HistoryList`, `ExportButtons`, `UsageSteps`.
 - `components/ui/` - vendored components copied in as editable source: `alert-dialog`, `badge`, `btn`, `button`, `card`, `input`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `switch`, `table`, `tabs`, `tooltip`.
 - `components/workbench/nav.tsx` - the workbench sidebar.
+
+### `cli/` (the terminal surface)
+
+- `cli/cli.ts` - the `procedural-sounds` command. Two subcommands: `notify` (draw a sound for a source and play it) and `tui`.
+- `cli/descriptor.ts` - the single source for commands and flags. Human help, `--help-json` and argv validation all derive from it, so a usage string is never hand-written.
+- `cli/draw.ts` - `app/page.tsx`'s press handler, headless: `SOURCES`, `MODALITIES`, the pool built through `effectiveCategories`, and the same 4-candidate tournament that samples proportional to `(taste x novelty)^2` rather than taking the winner.
+- `cli/audio-host.ts` - assigns the Web Audio constructors from `node-web-audio-api` onto `globalThis`, and never over an existing implementation. This assignment IS the port.
+- `cli/render.ts`, `cli/play.ts`, `cli/cache.ts` - offline render to WAV, then the platform's own player (`afplay`, `paplay`, `aplay`, `ffplay`). Rendered WAVs are cached under `~/.cache/procedural-sounds`, or `PROCEDURAL_SOUNDS_CACHE`, keyed by derived name, which is a hash of the recipe, so a cache hit is always the right file. The cache owns its directory: it evicts to a bounded size, least-recently-used first.
+- `cli/result.ts` - the `{schema_version, ok, error, data}` wrapper every `--json` outcome is emitted in. A usage fault is not one of these: it prints help to stderr and exits 2.
+- `cli/tui/` - `model.ts` (pure state, key mapping and history, testable without a renderer), `app.ts` (the renderer), `theme.ts` (the palette).
+- `cli/test/` - the repo's test suite, run with `npm test`.
+- `cli/tsconfig.json` - `cli/` typechecks separately, and the root config excludes it, so the optional native dependency cannot break `next build` when a prebuilt binary is missing. `npm run typecheck` runs both.
 
 ### `lib/` (non-audio)
 
@@ -305,6 +323,18 @@ The pipeline is render, bake, trim, fade, encode:
 - Filenames are the displayed sound name, slugged. That inherits the naming problem in TODO.md: a v2 draw seeded from a hover is called `hover.wav` no matter which category tab drew it.
 - A TRANSITION exports as a PAIR: the sound and its `invertPatch` reverse, two files. An interface that only got the send would have to invent the way back. `downloadSoundWav` owns that rule so no surface can disagree with another about it.
 
+## The terminal surface (settled)
+
+The CLI and TUI are a third consumer of `lib/audio/`, beside the product and the workbench.
+
+- **It imports `lib/audio/` directly and keeps no copy.** A change to a generator reaches the terminal with no sync step. Nothing under `lib/audio/` is edited to suit the terminal. `cli/` never imports `export/index.ts`, which reaches for `document`; `synth.ts` pulls in `context.ts`, whose `navigator` use sits behind a `typeof` guard in a function the terminal never calls, and tree-shakes out of the bundle.
+- **A Web Audio host, not a second renderer.** `renderPatch` takes a `BaseAudioContext` and the player addresses Web Audio by global name, including `instanceof OscillatorNode` to decide whether a source can be detuned. Supplying those globals is the whole port, and it is what makes a headless render the same node graph a browser builds.
+- **A sound is kept by keeping its recipe.** A draw is always fresh, as in the product. Anything that must sound the same twice is an exported recipe: `--print` writes one, `--sound` replays it. There is no seed and no preset.
+- **An exported recipe carries its level baked in.** Leveling is solved at play time and never stored in a `Patch`, so `--print` bakes the leveled volume into the layer gains, as Copy sound does.
+- **Leveling has no fallback path here.** The product skips its offline measure on iOS and ships an unleveled sound; offline render is always available in a terminal, so every draw is measured.
+- **`notify` runs on Node; `tui` needs Bun.** The renderer binds its native library through Bun's FFI and refuses to initialize elsewhere, so `tui` exits with a named error naming the alternative. Nothing else in the repo needs Bun.
+- **Rendered WAVs are cached** under `~/.cache/procedural-sounds`, keyed by derived name, so a cache hit is always the right file. The directory is capped and pruned oldest-first; a miss just renders.
+
 ## Instrument-first invention (the Craft engine)
 
 A draw is `Instrument x Figure x Space`, cast per category, and that factorisation is the
@@ -521,6 +551,7 @@ there before its code or data lands.
 
 - **Vendored code is the gotcha.** Ported sources are not in `node_modules`, so license scanners will not find them. Each ported file carries a header comment pointing at THIRD-PARTY-NOTICES.md. Trimming a port is a permitted modification, but the notice obligation stays, and kept lines are never rewritten to dodge it.
 - Apache 2.0 adds a patent grant, change-notes and NOTICE propagation. Nothing here is Apache today; learn it if a dependency ever needs it.
+- **The terminal surface's two dependencies are real npm packages, not ports**, so scanners do find them. `@opentui/core` is MIT; `node-web-audio-api` is BSD-3-Clause, the only non-MIT license in the tree, and its text is reproduced separately in THIRD-PARTY-NOTICES.md rather than folded under the shared MIT text.
 - Faithful reproduction comes from vendoring the minimal player logic under MIT with attribution, not from depending on an audio package. A package dependency would not help the standalone JS-snippet export anyway, since that must reproduce the sound without any library.
 
 ## Standing design notes

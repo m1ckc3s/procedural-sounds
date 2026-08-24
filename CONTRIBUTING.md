@@ -9,10 +9,16 @@ rulebook, and pull requests that break a hard rule in it will be asked to change
 
 ## Where help is most useful
 
-**Install and packaging.** Right now the only way to use a sound is to export it from the
-running app. An npm package that ships the player and lets a project `import` a sound would
-be the biggest single improvement. The player is already standalone and dependency-free
+**Install and packaging.** Half of this is now done: `cli/` draws, plays and exports a sound
+from a terminal with no browser, and `npm run build:cli` bundles it. The browser half is
+still the biggest single improvement: an npm package that ships the player and lets a
+project `import` a sound. The player is already standalone and dependency-free
 (`lib/audio/export/snippet.ts`, `PLAYER_JS`), so this is packaging work, not audio work.
+
+**The terminal surface.** `cli/` is new and thin. `notify` is its only real verb, while the
+Craft, Invent and Wild engines have no subcommand at all, and the TUI needs Bun because its
+renderer has no Node path yet. `cli/descriptor.ts` is the one place a command or flag is
+declared; help and validation both derive from it.
 
 **Training data.** The library grows by curation: open the workbench, generate, keep what is
 good, delete what is not. If you have ears and patience, this is the most valuable thing
