@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { draw, freqLabel, isModality, isSource, pool, SOURCES } from "@/cli/index";
+import { draw, freqLabel, isModality, isSource, pool, SOURCES } from "@/cli/draw";
 import { render } from "@/cli/render";
 import { parseSound } from "@/lib/audio/export/snippet";
 import { bakeVolume } from "@/lib/audio/loudness";

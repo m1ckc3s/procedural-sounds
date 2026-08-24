@@ -327,7 +327,7 @@ The pipeline is render, bake, trim, fade, encode:
 
 The CLI and TUI are a third consumer of `lib/audio/`, beside the product and the workbench.
 
-- **It imports `lib/audio/` directly and keeps no copy.** A change to a generator reaches the terminal with no sync step. Nothing under `lib/audio/` is edited to suit the terminal, and `cli/` imports neither `context.ts` nor `export/index.ts`, the two files that touch `navigator` and `document`.
+- **It imports `lib/audio/` directly and keeps no copy.** A change to a generator reaches the terminal with no sync step. Nothing under `lib/audio/` is edited to suit the terminal. `cli/` never imports `export/index.ts`, which reaches for `document`; `synth.ts` pulls in `context.ts`, whose `navigator` use sits behind a `typeof` guard in a function the terminal never calls, and tree-shakes out of the bundle.
 - **A Web Audio host, not a second renderer.** `renderPatch` takes a `BaseAudioContext` and the player addresses Web Audio by global name, including `instanceof OscillatorNode` to decide whether a source can be detuned. Supplying those globals is the whole port, and it is what makes a headless render the same node graph a browser builds.
 - **A sound is kept by keeping its recipe.** A draw is always fresh, as in the product. Anything that must sound the same twice is an exported recipe: `--print` writes one, `--sound` replays it. There is no seed and no preset.
 - **An exported recipe carries its level baked in.** Leveling is solved at play time and never stored in a `Patch`, so `--print` bakes the leveled volume into the layer gains, as Copy sound does.

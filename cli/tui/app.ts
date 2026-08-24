@@ -1,5 +1,5 @@
-import { writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import {
   BoxRenderable,
   type CliRenderer,
@@ -237,6 +237,7 @@ export async function start(): Promise<void> {
         if (!s) return;
         void guarded(async () => {
           const path = join(process.cwd(), `${s.name}.wav`);
+          await mkdir(dirname(path), { recursive: true });
           await writeFile(path, await render(s));
           state = { ...state, notice: `${GLYPH.done} ${path}` };
         });
@@ -247,6 +248,7 @@ export async function start(): Promise<void> {
         if (!s) return;
         void guarded(async () => {
           const path = join(process.cwd(), `${s.name}.json`);
+          await mkdir(dirname(path), { recursive: true });
           await writeFile(path, `${JSON.stringify(bakeVolume(s.patch, s.volume ?? 1), null, 2)}\n`);
           state = { ...state, notice: `${GLYPH.done} ${path}` };
         });

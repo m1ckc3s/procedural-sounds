@@ -10,6 +10,8 @@ await build({
   bundle: true,
   platform: "node",
   format: "esm",
+  // Keeps the tui's dynamic import dynamic, so notify never loads @opentui/core.
+  splitting: true,
   target: "node20",
   // Native bindings stay external: they are optional dependencies, resolved at run time.
   external: ["@opentui/core", "node-web-audio-api"],

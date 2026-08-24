@@ -1,4 +1,4 @@
-import { access, mkdir, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, readdir, rm, stat, utimes, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -15,7 +15,10 @@ export function cachePath(name: string): string {
 export async function readCached(name: string): Promise<string | null> {
   const path = cachePath(name);
   try {
-    await access(path);
+    if (!(await stat(path)).isFile()) return null;
+    // Touch on hit, so eviction sheds what is unused rather than what is merely old.
+    const now = new Date();
+    await utimes(path, now, now);
     return path;
   } catch {
     return null;
@@ -28,12 +31,23 @@ const KEEP = 512;
 async function prune(): Promise<void> {
   const names = (await readdir(DIR)).filter((n) => n.endsWith(".wav"));
   if (names.length <= KEEP) return;
-  const aged = await Promise.all(
-    names.map(async (n) => ({ n, at: (await stat(join(DIR, n))).mtimeMs })),
-  );
+  const aged = (
+    await Promise.all(
+      names.map(async (n) => {
+        try {
+          return { n, at: (await stat(join(DIR, n))).mtimeMs };
+        } catch {
+          return null;
+        }
+      }),
+    )
+  ).filter((f) => f !== null);
   aged.sort((a, b) => a.at - b.at);
+  // Per-entry, so one undeletable file does not abort the sweep.
   await Promise.all(
-    aged.slice(0, aged.length - KEEP).map((f) => rm(join(DIR, f.n), { force: true })),
+    aged
+      .slice(0, aged.length - KEEP)
+      .map((f) => rm(join(DIR, f.n), { force: true, recursive: true }).catch(() => {})),
   );
 }
 

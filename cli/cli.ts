@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { dirname } from "node:path";
 import { parse } from "./args";
 import {
   type CommandDescriptor,
@@ -64,6 +65,19 @@ async function readRecipe(from: string): Promise<Sound> {
   return adopt(parsed.patch, label);
 }
 
+async function save(path: string, bytes: Uint8Array): Promise<void> {
+  try {
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, bytes);
+  } catch (err) {
+    throw new SoundsError(
+      "unwritable_file",
+      `cannot write ${path}: ${err instanceof Error ? err.message : String(err)}`,
+      "check the path and its permissions",
+    );
+  }
+}
+
 async function runNotify(c: CommandDescriptor, argv: readonly string[]): Promise<number> {
   const relaxed = argv.includes("--list") || argv.includes("--sound");
   const { args, flags } = parse(c, argv, !relaxed);
@@ -91,7 +105,7 @@ async function runNotify(c: CommandDescriptor, argv: readonly string[]): Promise
 
   const reverse = flags["reverse"] === true;
   const saved = typeof flags["save"] === "string" ? flags["save"] : undefined;
-  if (saved) await writeFile(saved, await render(sound, { reverse }));
+  if (saved) await save(saved, await render(sound, { reverse }));
   if (flags["no-play"] !== true) await play(sound, { reverse });
 
   // An exported recipe carries its leveled volume BAKED IN, exactly as the product's Copy
