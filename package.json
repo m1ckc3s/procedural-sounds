@@ -1,12 +1,17 @@
 {
   "name": "procedural-sounds",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
+  "bin": {
+    "procedural-sounds": "./dist/cli.mjs"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:cli": "node scripts/build-cli.mjs",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "vitest run"
   },
   "dependencies": {
     "@base-ui/react": "^1.6.0",
@@ -28,9 +33,15 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "^0.25.0",
     "eslint": "^9",
     "eslint-config-next": "^16.3.0",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^3.2.0"
+  },
+  "optionalDependencies": {
+    "@opentui/core": "0.5.6",
+    "node-web-audio-api": "^2.2.0"
   }
 }

@@ -7,6 +7,9 @@
 /.next/
 /out/
 
+# the terminal surface's build output
+/dist/
+
 # misc
 .DS_Store
 *.pem
